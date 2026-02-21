@@ -1,0 +1,294 @@
+/* ============================================================
+   LUXURY HIJABI — OrdersHeader.css  (mirrors orders.css header section)
+   body padding-top: 88px = 68px header + 20px breathing room
+   Fonts: Cinzel (headings/prices) + Raleway (body)
+   ============================================================ */
+
+/* ── Reset & Base ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  font-family: "Raleway", sans-serif;
+  background: #f8f3ec;
+  color: #2c1a10;
+  min-height: 100vh;
+  padding-top: 0; /*now set by Orders.jsx useEffect*/
+  padding-bottom: 0; /*now set by Orders.jsx useEffect*/
+}
+
+/* ── Keyframes ── */
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes spinReset {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes toastIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+@keyframes toastOut {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px) scale(0.95);
+  }
+}
+@keyframes trackStepIn {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(90, 54, 38, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(90, 54, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(90, 54, 38, 0);
+  }
+}
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+/* ── Animation helpers ── */
+.anim-up {
+  animation: fadeUp 0.5s ease both;
+}
+.delay-1 {
+  animation-delay: 0.05s;
+}
+.delay-2 {
+  animation-delay: 0.12s;
+}
+.delay-3 {
+  animation-delay: 0.22s;
+}
+.delay-4 {
+  animation-delay: 0.32s;
+}
+
+/* ── Header ── */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  background: #5a3626;
+  z-index: 200;
+  box-shadow: 0 2px 20px rgba(90, 54, 38, 0.3);
+  animation: fadeDown 0.45s ease both;
+}
+.header-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+  height: 100%;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+  gap: 10px;
+}
+.brand-logo {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  transition: transform 0.28s ease;
+}
+.brand:hover .brand-logo {
+  transform: scale(1.04);
+}
+
+/* Text shown if logo image fails to load */
+.brand-text-fallback {
+  display: none;
+  align-items: center;
+  font-family: "Cinzel", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f8f3ec;
+  letter-spacing: 0.06em;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.page-heading {
+  font-family: "Cinzel", serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #f8f3ec;
+  letter-spacing: 0.06em;
+}
+.order-count-badge {
+  background: rgba(248, 243, 236, 0.18);
+  border: 1px solid rgba(248, 243, 236, 0.3);
+  color: #f8f3ec;
+  font-family: "Raleway", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  transition: background 0.28s ease;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: #f8f3ec;
+  text-decoration: none;
+  font-family: "Cinzel", serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  background: rgba(248, 243, 236, 0.1);
+  border: 1px solid rgba(248, 243, 236, 0.18);
+  transition:
+    background 0.28s ease,
+    transform 0.28s ease;
+}
+.nav-link:hover {
+  background: rgba(248, 243, 236, 0.22);
+  transform: translateY(-1px);
+}
+.cart-link {
+  position: relative;
+}
+.cart-count {
+  background: #c4a99a;
+  color: #2c1a10;
+  font-family: "Raleway", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  margin-left: 2px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .header {
+    height: 60px;
+  }
+  .brand-logo {
+    height: 36px;
+  }
+  .page-heading {
+    font-size: 16px;
+  }
+  /* Hide nav link text labels, keep icons + cart count */
+  .header-nav .nav-link span:not(.cart-count) {
+    display: none;
+  }
+  .nav-link {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .order-count-badge {
+    display: none;
+  }
+}
