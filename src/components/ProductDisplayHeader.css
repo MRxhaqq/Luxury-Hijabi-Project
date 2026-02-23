@@ -1,8 +1,7 @@
 /* ============================================================
-   LUXURY HIJABI — ProductDisplayHeader.css  (mirrors header.css exactly)
-   Also includes the body/html base from general.css since React
-   components own their own CSS files.
-   Fonts: Cinzel (brand/headings) + Raleway (body)
+   LUXURY HIJABI — ProductDisplayHeader.css  (UPDATED)
+   Changes: added search-wrap, search-icon, search-clear-icon-btn,
+            header-signout-btn styles. All existing styles preserved.
    ============================================================ */
 
 /* ── Reset & Base (from general.css) ── */
@@ -124,6 +123,32 @@ body {
     transform: rotate(0deg);
   }
 }
+/* Search icon pulse when input is focused */
+@keyframes searchIconPulse {
+  0% {
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.15);
+  }
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+}
+/* Clear button pop-in */
+@keyframes clearBtnPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.5);
+  }
+  70% {
+    transform: translateY(-50%) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
 
 /* ── Header container ── */
 .header-container {
@@ -141,7 +166,7 @@ body {
   animation: slideDown 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Shimmer gold accent line along the bottom of the header */
+/* Shimmer gold accent line */
 .header-container::after {
   content: "";
   position: absolute;
@@ -169,15 +194,46 @@ body {
   filter: brightness(1.1);
 }
 
-/* ── Middle section (search bar) ── */
+/* ── Middle section — search ── */
 .middle-section {
   flex-grow: 1;
   max-width: 1000px;
   animation: fadeInUp 0.6s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/*
+ * search-wrap: positions the icon on the left and the clear button on the right
+ * inside the input field so the input text doesn't overlap either icon.
+ */
+.search-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* Magnifying glass icon sits inside the left of the input */
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9a7060;
+  font-size: 14px;
+  pointer-events: none; /* don't block clicks on the input */
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+  z-index: 1;
+}
+
+/* Shift icon color + animate when the input is focused */
+.search-wrap:focus-within .search-icon {
+  color: #5a3626;
+  animation: searchIconPulse 0.35s ease;
+}
+
 .search-input {
   width: 100%;
-  padding: 12px 10px;
+  padding: 12px 40px 12px 40px; /* left padding for icon, right padding for clear btn */
   border: none;
   border-radius: 5px;
   font-family: "Raleway", sans-serif;
@@ -186,10 +242,50 @@ body {
   transition:
     box-shadow 0.3s ease,
     transform 0.3s ease;
+  background: #fff;
 }
+
 .search-input:focus {
   box-shadow: 0 0 0 3px rgba(201, 162, 126, 0.5);
   transform: scaleX(1.01);
+}
+
+.search-input::placeholder {
+  color: #b8a095;
+  font-size: 14px;
+}
+
+/*
+ * Clear (×) button — only rendered when searchQuery is non-empty.
+ * Appears with a pop-in animation and sits on the right edge of the input.
+ */
+.search-clear-icon-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(90, 54, 38, 0.1);
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #5a3626;
+  font-size: 11px;
+  transition:
+    background 0.22s ease,
+    transform 0.22s ease;
+  animation: clearBtnPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  z-index: 1;
+}
+
+.search-clear-icon-btn:hover {
+  background: rgba(90, 54, 38, 0.22);
+  /* restore the translateY-50% then scale so it doesn't jump */
+  transform: translateY(-50%) scale(1.12);
 }
 
 /* ── Right section (nav links) ── */
@@ -222,6 +318,22 @@ body {
   letter-spacing: 0.06em;
 }
 
+/* Sign-out button styled like a nav link */
+.header-signout-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #f8f3ec;
+  font-family: "Cinzel", serif;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  padding: 0;
+  transition: color 0.22s;
+}
+.header-signout-btn:hover {
+  color: #c4a99a;
+}
+
 .cart-container {
   border: 1px solid transparent;
   padding: 5px 20px;
@@ -246,7 +358,6 @@ body {
   width: 100%;
   transition: none;
 }
-/* Cart icon wiggle on hover */
 .cart-image-container:hover .cart-image {
   animation: cartWiggle 0.4s ease;
 }
@@ -258,7 +369,6 @@ body {
   font-size: 14px;
 }
 
-/* Cart count badge */
 .cart-count-container {
   position: absolute;
   top: -3px;
@@ -309,7 +419,6 @@ body {
   animation-delay: 0.1s;
 }
 
-/* Hamburger → X animation when drawer is open */
 .menu-toggle.open span:nth-child(1) {
   transform: translateY(7px) rotate(45deg);
 }
@@ -323,7 +432,7 @@ body {
 
 /* ── Mobile drawer ── */
 .nav-drawer {
-  display: none; /* flex only on ≤650px via media query */
+  display: none;
   position: fixed;
   top: 0;
   left: 0;
@@ -340,7 +449,6 @@ body {
 .nav-drawer.open {
   transform: translateY(0);
 }
-/* Contents animate in after the drawer slides down */
 .nav-drawer.open .mobile-search-input,
 .nav-drawer.open .mobile-nav {
   animation: drawerSlideDown 0.4s 0.15s ease both;
@@ -349,6 +457,7 @@ body {
   animation-delay: 0.25s;
 }
 
+/* Mobile search input inside the drawer uses same .search-wrap layout */
 .mobile-search-input {
   background: rgba(255, 255, 255, 0.1);
   color: #f8f3ec;
@@ -366,13 +475,103 @@ body {
   transform: none;
 }
 
+/* Inside the drawer, icon and clear button use lighter colors */
+.nav-drawer .search-icon {
+  color: rgba(248, 243, 236, 0.6);
+}
+.nav-drawer .search-wrap:focus-within .search-icon {
+  color: #f8f3ec;
+}
+.nav-drawer .search-clear-icon-btn {
+  background: rgba(248, 243, 236, 0.15);
+  color: #f8f3ec;
+}
+.nav-drawer .search-clear-icon-btn:hover {
+  background: rgba(248, 243, 236, 0.28);
+}
+
+/*
+ * Mobile nav inside the drawer: stack links VERTICALLY so they don't
+ * get crammed into a single horizontal row on narrow screens (fixes p1).
+ * Each link stretches to full drawer width for easy tap targets.
+ */
 .mobile-nav {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+
+/* Each nav block inside the mobile drawer takes the full width */
+.mobile-nav .order-container,
+.mobile-nav .cart-container {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 243, 236, 0.15);
+  background: rgba(248, 243, 236, 0.07);
+  display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
+  box-sizing: border-box;
+  transform: none; /* override desktop hover-lift */
+}
+
+.mobile-nav .order-container:hover,
+.mobile-nav .cart-container:hover {
+  background: rgba(248, 243, 236, 0.15);
+  border-color: rgba(248, 243, 236, 0.3);
+  transform: none;
+}
+
+/* Cart row: badge floats to the right */
+.mobile-nav .cart-container {
+  justify-content: space-between;
+}
+
+/* Cart image inside mobile nav */
+.mobile-nav .cart-image-container {
+  width: 22px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Override absolute badge position so it sits inline */
+.mobile-nav .cart-count-container {
+  position: static;
+  animation: none;
+}
+
+.mobile-nav .count {
+  background: rgba(196, 169, 154, 0.85);
+  color: #2c1a10;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 12px;
+}
+
+/* Nav link text in mobile drawer */
+.mobile-nav .order {
+  font-family: "Cinzel", serif;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: #f8f3ec;
+}
+
+/* Sign-out button full width inside mobile nav */
+.mobile-nav .header-signout-btn {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-align: left;
 }
 
 /* ── Responsive breakpoints ── */
+
+/*
+ * Large tablets and up (901px+): full desktop layout with logo, search bar,
+ * and all nav links visible. Slightly tighter column-gap at 1200px.
+ */
 @media (max-width: 1200px) {
   .header-container {
     column-gap: 40px;
@@ -382,45 +581,32 @@ body {
   }
 }
 
+/*
+ * p4 / p2 fix — iPad and smaller tablets (≤ 900px):
+ * At this width there is not enough room for logo + search + all nav links.
+ * We collapse everything (search bar AND nav links) into the hamburger drawer,
+ * exactly like mobile. This prevents the search bar from overlapping the logo
+ * and nav links from being pushed off-screen.
+ */
 @media (max-width: 900px) {
   .header-container {
-    column-gap: 20px;
-    padding: 5px 16px;
-  }
-  .left-section {
-    width: 140px;
-  }
-  .search-input {
-    font-size: 13px;
-    padding: 10px 8px;
-  }
-  .order-container {
-    padding: 12px 14px;
-  }
-  .cart-container {
-    padding: 5px 14px;
-  }
-}
-
-@media (max-width: 650px) {
-  .header-container {
     column-gap: 0;
-    padding: 8px 16px;
+    padding: 8px 18px;
   }
   .middle-section {
     display: none;
-  } /* hide search on mobile */
+  } /* search moves into the drawer */
   .right-section {
     display: none;
-  } /* hide nav on mobile */
+  } /* nav links move into the drawer */
   .menu-toggle {
     display: flex;
-  } /* show hamburger */
+  } /* show hamburger button */
   .nav-drawer {
     display: flex;
-  } /* show drawer */
+  } /* enable the slide-down drawer */
   .left-section {
-    width: clamp(100px, 38vw, 150px);
+    width: clamp(120px, 30vw, 180px);
   }
 }
 

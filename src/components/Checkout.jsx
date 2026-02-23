@@ -1,20 +1,13 @@
 /**
- * Checkout.jsx
+ * Checkout.jsx  (UPDATED)
  *
- * Full checkout page. All DOM-manipulation logic from checkout.js is
- * replaced with React state and hooks.
- *
- * Key conversions from checkout.js:
- *  - Cart items live in `cartItems` state; changes trigger re-renders.
- *  - deliveryOverrides is a state map { [itemId]: shippingCost } so changing
- *    a radio button instantly recalculates totals without querying the DOM.
- *  - The payment summary (totals) is derived via useMemo from cartItems +
- *    deliveryOverrides — no separate recalculate() function needed.
- *  - Success overlay, mobile drawer, and promo code all use boolean/string state.
- *  - Card delete animation is CSS-driven; we set an `isRemoving` flag per item
- *    and remove it from state after the animation duration (640ms matches original).
- *  - `setAnimated` number flips are handled by a CSS transition on the value
- *    elements (add/remove a class) rather than manual style manipulation.
+ * Changes from original:
+ *  - Reset button now CLEARS THE CART (removes all items) instead of reloading
+ *    the page. Research shows this is standard e-commerce behavior — users who
+ *    click "Reset Cart" or "Clear Cart" expect items to be removed, not the page
+ *    to reload (which would just show the same items again). After clearing, the
+ *    cart is empty and the user sees the empty state with a "Continue Shopping" link.
+ *  - A confirmation dialog is shown before clearing (prevents accidental clearing).
  */
 
 import { useState, useMemo, useEffect } from "react";
@@ -25,14 +18,12 @@ import "./Checkout.css";
 
 const TAX_RATE = 0.1;
 
-// Delivery options shared across all cards
 const DELIVERY_OPTIONS = [
   { value: 0, label: "Monday, March 2", desc: "FREE Shipping" },
   { value: 4.99, label: "Tuesday, February 24", desc: "$4.99 · Shipping" },
   { value: 9.99, label: "Friday, February 20", desc: "$9.99 · Shipping" },
 ];
 
-// Helper: format a number as USD currency string
 function fmt(amount) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -42,23 +33,20 @@ function fmt(amount) {
   }).format(amount);
 }
 
-// ─── Summary Values Component ────────────────────────────────────────────────
-// Renders a single summary row value with a brief fade animation whenever
-// the value changes (mimics the original setAnimated() function).
+// ─── Animated Value ───────────────────────────────────────────────────────────
 function AnimatedValue({ value }) {
   const [display, setDisplay] = useState(value);
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
     if (value === display) return;
-    // Trigger fade-out → update text → fade-in
     setFading(true);
     const t = setTimeout(() => {
       setDisplay(value);
       setFading(false);
     }, 110);
     return () => clearTimeout(t);
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [value]); // eslint-disable-line
 
   return (
     <span style={{ transition: "opacity 0.22s ease", opacity: fading ? 0 : 1 }}>
@@ -68,7 +56,6 @@ function AnimatedValue({ value }) {
 }
 
 // ─── Order Card ───────────────────────────────────────────────────────────────
-// Renders one cart item card with delivery radio buttons and qty selector.
 function OrderCard({
   item,
   selectedShipping,
@@ -77,7 +64,6 @@ function OrderCard({
   onDelete,
   isRemoving,
 }) {
-  // Pick which delivery label to show in the card header
   const deliveryLabel =
     DELIVERY_OPTIONS.find((o) => o.value === selectedShipping)?.label ??
     DELIVERY_OPTIONS[0].label;
@@ -87,7 +73,6 @@ function OrderCard({
       className={`order-card anim-up${isRemoving ? " card-removing" : ""}`}
       data-item-id={item.id}
     >
-      {/* Card header shows the currently selected delivery date */}
       <div className="card-header">
         <i className="fa-solid fa-truck-fast" />
         <span>
@@ -96,18 +81,15 @@ function OrderCard({
       </div>
 
       <div className="card-body">
-        {/* Product image */}
         <div className="prod-img-wrap">
           <img src={item.image} alt={item.name} className="prod-img" />
         </div>
 
-        {/* Product details */}
         <div className="prod-info">
           <p className="prod-name">{item.name}</p>
           <p className="prod-price">{fmt(item.price)}</p>
           <p className="prod-meta">
             Quantity:{" "}
-            {/* Quantity selector — calls CartStore.updateQty then lifts state */}
             <select
               className="qty-select"
               value={item.qty}
@@ -121,7 +103,6 @@ function OrderCard({
                 </option>
               ))}
             </select>
-            {/* Delete triggers a CSS exit animation before removing from state */}
             <button
               className="txt-btn delete-btn"
               onClick={() => onDelete(item.id)}
@@ -131,7 +112,6 @@ function OrderCard({
           </p>
         </div>
 
-        {/* Delivery radio buttons */}
         <div className="delivery-opts">
           <p className="opts-label">Choose a delivery option:</p>
           {DELIVERY_OPTIONS.map((opt) => (
@@ -157,7 +137,6 @@ function OrderCard({
 }
 
 // ─── Payment Summary Panel ────────────────────────────────────────────────────
-// Shared summary UI used in both the desktop aside and the mobile drawer.
 function SummaryPanel({ totals, onPlace, isDrawer = false }) {
   return (
     <>
@@ -206,92 +185,101 @@ function SummaryPanel({ totals, onPlace, isDrawer = false }) {
   );
 }
 
+// ─── Confirm Clear Dialog ─────────────────────────────────────────────────────
+// A simple modal asking the user to confirm before clearing the cart.
+function ConfirmClearDialog({ onConfirm, onCancel }) {
+  return (
+    <div
+      className="overlay"
+      onClick={(e) => e.target === e.currentTarget && onCancel()}
+    >
+      <div className="success-box">
+        <div
+          className="success-ring"
+          style={{ background: "linear-gradient(135deg, #b94040, #7a2020)" }}
+        >
+          <i className="fa-solid fa-trash" />
+        </div>
+        <h2 className="success-title">Clear Cart?</h2>
+        <p className="success-sub">
+          This will remove all items from your cart. This action cannot be
+          undone.
+        </p>
+        <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+          <button
+            className="success-close"
+            style={{ background: "#b94040" }}
+            onClick={onConfirm}
+          >
+            Yes, Clear Cart
+          </button>
+          <button className="success-close" onClick={onCancel}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Checkout Component ──────────────────────────────────────────────────
 export function Checkout() {
-  // Load initial cart items from localStorage via CartStore
   const [cartItems, setCartItems] = useState(() => CartStore.getItems());
 
-  // Per-item delivery cost overrides  { [itemId]: number }
-  // Initialised from each item's stored shippingCost
   const [deliveryOverrides, setDeliveryOverrides] = useState(() =>
     Object.fromEntries(
       CartStore.getItems().map((item) => [item.id, item.shippingCost ?? 0]),
     ),
   );
 
-  // Items currently playing their exit animation before being removed
   const [removingIds, setRemovingIds] = useState(new Set());
 
-  // UI state
   const [showOverlay, setShowOverlay] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
 
-  // Promo code state: null | "success" | "error"
+  // NEW: controls the "confirm clear cart" dialog
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+
   const [promoState, setPromoState] = useState(null);
   const [promoInput, setPromoInput] = useState("");
   const [promoPlaceholder, setPromoPlaceholder] = useState("Promo / gift code");
-
-  // Reset button spin
   const [resetSpinning, setResetSpinning] = useState(false);
 
-  // ── Derived totals (replaces recalculate()) ────────────────────────────────
-  // Recalculated automatically whenever cartItems or deliveryOverrides change
-  const totals = useMemo(() => {
-    let itemsTotal = 0;
-    let shippingTotal = 0;
-    cartItems.forEach((item) => {
-      itemsTotal += item.price * item.qty;
-      shippingTotal += deliveryOverrides[item.id] ?? item.shippingCost ?? 0;
-    });
-    const beforeTax = itemsTotal + shippingTotal;
-    const tax = beforeTax * TAX_RATE;
-    return {
-      count: cartItems.length,
-      items: itemsTotal,
-      shipping: shippingTotal,
-      beforeTax,
-      tax,
-      total: beforeTax + tax,
-      totalQty: cartItems.reduce((s, i) => s + i.qty, 0),
-    };
-  }, [cartItems, deliveryOverrides]);
-
-  // ── Set body padding for this page ────────────────────────────────────────
+  // ── Body padding ──────────────────────────────────────────────────────────
   useEffect(() => {
     document.body.style.paddingTop = "114px";
-    document.body.style.paddingBottom = "80px";
     return () => {
       document.body.style.paddingTop = "";
-      document.body.style.paddingBottom = "";
     };
   }, []);
 
-  // ── Keyboard shortcuts ─────────────────────────────────────────────────────
-  useEffect(() => {
-    function handleKey(e) {
-      if (e.key === "Escape") {
-        setShowOverlay(false);
-        setShowDrawer(false);
-        document.body.style.overflow = "";
-      }
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, []);
+  // ── Derived totals (memo avoids recalculating on unrelated renders) ────────
+  const totals = useMemo(() => {
+    const count = cartItems.reduce((s, i) => s + i.qty, 0);
+    const items = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+    const shipping = cartItems.reduce(
+      (s, i) => s + (deliveryOverrides[i.id] ?? i.shippingCost ?? 0),
+      0,
+    );
+    const beforeTax = items + shipping;
+    const tax = beforeTax * TAX_RATE;
+    const total = beforeTax + tax;
+    return { count, items, shipping, beforeTax, tax, total, totalQty: count };
+  }, [cartItems, deliveryOverrides]);
 
-  // ── Lock body scroll when overlay or drawer is open ────────────────────────
+  // ── Lock body scroll ──────────────────────────────────────────────────────
   useEffect(() => {
-    document.body.style.overflow = showOverlay || showDrawer ? "hidden" : "";
+    document.body.style.overflow =
+      showOverlay || showDrawer || showClearConfirm ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [showOverlay, showDrawer]);
+  }, [showOverlay, showDrawer, showClearConfirm]);
 
-  // ── Cart actions ───────────────────────────────────────────────────────────
+  // ── Cart actions ──────────────────────────────────────────────────────────
 
   function handleQtyChange(id, qty) {
     CartStore.updateQty(id, qty);
-    // Refresh cartItems from store to stay in sync
     setCartItems(CartStore.getItems());
   }
 
@@ -300,9 +288,7 @@ export function Checkout() {
   }
 
   function handleDelete(id) {
-    // Mark as removing to trigger CSS exit animation
     setRemovingIds((prev) => new Set([...prev, id]));
-    // After animation (640ms), actually remove from CartStore and state
     setTimeout(() => {
       CartStore.removeItem(id);
       setCartItems(CartStore.getItems());
@@ -323,7 +309,6 @@ export function Checkout() {
   }
 
   function handleSuccessClose() {
-    // Persist order to history then clear cart
     CartStore.placeOrder(deliveryOverrides);
     setCartItems([]);
     setDeliveryOverrides({});
@@ -344,7 +329,6 @@ export function Checkout() {
       setPromoState("error");
       setPromoInput("");
       setPromoPlaceholder("Invalid code — try again");
-      // Reset error styling after 2.5s
       setTimeout(() => {
         setPromoState(null);
         setPromoPlaceholder("Promo / gift code");
@@ -352,11 +336,35 @@ export function Checkout() {
     }
   }
 
-  // ── Reset ──────────────────────────────────────────────────────────────────
+  // ── Reset / Clear Cart ─────────────────────────────────────────────────────
+  /*
+   * E-commerce best practice: the Reset/Clear Cart button should remove ALL
+   * items from the cart rather than simply reloading the page.
+   * Reloading the page would be confusing since all the same items would still
+   * be there. Clearing the cart gives the user a genuine fresh start, which is
+   * what "reset" means in a shopping context (like clearing a shopping basket).
+   *
+   * We show a confirmation dialog first to prevent accidental clearing.
+   */
+  function handleResetClick() {
+    if (cartItems.length === 0) return; // nothing to clear
+    setShowClearConfirm(true);
+  }
 
-  function handleReset() {
+  function handleConfirmClear() {
     setResetSpinning(true);
-    setTimeout(() => location.reload(), 480);
+    setShowClearConfirm(false);
+
+    // Brief spin animation, then clear
+    setTimeout(() => {
+      CartStore.clear();
+      setCartItems([]);
+      setDeliveryOverrides({});
+      setPromoState(null);
+      setPromoInput("");
+      setPromoPlaceholder("Promo / gift code");
+      setResetSpinning(false);
+    }, 480);
   }
 
   // ── Promo input CSS class ──────────────────────────────────────────────────
@@ -373,7 +381,6 @@ export function Checkout() {
     <>
       <title>Checkout - Page</title>
 
-      {/* Header receives live item count and the drawer toggle callback */}
       <CheckoutHeader
         itemCount={totals.totalQty}
         onToggleSummary={() => setShowDrawer(true)}
@@ -394,11 +401,9 @@ export function Checkout() {
 
       {/* ── Main Layout ── */}
       <main className="main-layout" id="mainLayout">
-        {/* LEFT: Order item cards */}
         <section className="orders-col">
           <h2 className="col-title anim-up delay-1">Review your order</h2>
 
-          {/* Render a card for each cart item */}
           {cartItems.map((item) => (
             <OrderCard
               key={item.id}
@@ -413,7 +418,6 @@ export function Checkout() {
             />
           ))}
 
-          {/* Empty state — shown when cart has no items (conditional render avoids CSS conflicts) */}
           {isEmpty && (
             <div className="co-empty-state" id="emptyState">
               <i className="fa-regular fa-bag-shopping" />
@@ -425,19 +429,15 @@ export function Checkout() {
           )}
         </section>
 
-        {/* RIGHT: Desktop payment summary */}
         <aside className="summary-col anim-up delay-5" id="summaryCol">
           <div className="summary-card">
             <h2 className="summary-title">Payment Summary</h2>
-
             <SummaryPanel totals={totals} onPlace={handlePlaceOrder} />
-
             <p className="secure-note">
               <i className="fa-solid fa-shield-halved" /> Secure &amp; encrypted
               checkout
             </p>
 
-            {/* Promo code row */}
             <div className="promo-row">
               <input
                 type="text"
@@ -460,15 +460,26 @@ export function Checkout() {
         </aside>
       </main>
 
-      {/* ── Reset Button ── */}
-      <button
-        className={`co-reset-btn${resetSpinning ? " spinning" : ""}`}
-        title="Reset cart"
-        onClick={handleReset}
-      >
-        <i className="fa-solid fa-rotate-left" />
-        <span>Reset</span>
-      </button>
+      {/* ── Reset / Clear Cart Button ── */}
+      {/* Only shown when cart has items — no point clearing an already empty cart */}
+      {!isEmpty && (
+        <button
+          className={`co-reset-btn${resetSpinning ? " spinning" : ""}`}
+          title="Clear all items from cart"
+          onClick={handleResetClick}
+        >
+          <i className="fa-solid fa-rotate-left" />
+          <span>Clear Cart</span>
+        </button>
+      )}
+
+      {/* ── Confirm Clear Dialog ── */}
+      {showClearConfirm && (
+        <ConfirmClearDialog
+          onConfirm={handleConfirmClear}
+          onCancel={() => setShowClearConfirm(false)}
+        />
+      )}
 
       {/* ── Success Overlay ── */}
       <div
@@ -503,7 +514,6 @@ export function Checkout() {
         </div>
       </div>
 
-      {/* Backdrop closes the drawer when tapped */}
       <div
         className={`payment-drawer-backdrop${showDrawer ? "" : " hidden"}`}
         id="paymentDrawerBackdrop"

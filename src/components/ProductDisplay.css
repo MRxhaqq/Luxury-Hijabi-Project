@@ -70,9 +70,22 @@
     transform: scale(1);
   }
 }
+/* Search empty state animation */
+@keyframes searchEmptyPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+  70% {
+    transform: scale(1.03) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
 
 /* ── Grid layout ── */
-/* margin-top: 63px matches the HTML header height so grid sits just below it */
 .grid-container {
   margin-top: 63px;
   display: grid;
@@ -182,7 +195,6 @@
   font-weight: 500;
   white-space: nowrap;
 }
-/* Star pop animation on card hover */
 .grid-item:hover .rating i {
   animation: starPop 0.35s ease both;
 }
@@ -262,8 +274,6 @@
   transform: translateY(0) scale(0.97);
   animation: buttonPulse 0.5s ease;
 }
-
-/* "Added ✓" feedback state */
 .grid-item-button.btn-added {
   background-color: #2e7d32;
   transform: translateY(-2px);
@@ -312,9 +322,63 @@
   background: #7a4a34;
   transform: scale(1.1);
 }
-/* heartBeat class toggled by React state to replay the animation */
 .favourite-btn.beating i {
   animation: heartBeat 0.45s ease;
+}
+
+/* ── Search Empty State ── */
+/*
+ * Shown when the user's search query matches no products.
+ * Spans the full grid width via grid-column and centers its content.
+ */
+.search-empty-state {
+  grid-column: 1 / -1; /* span all columns so it fills the full grid row */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  gap: 18px;
+  animation: searchEmptyPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.search-empty-state i {
+  font-size: 52px;
+  color: #c4a99a;
+}
+
+.search-empty-state p {
+  font-family: "Cinzel", serif;
+  font-size: 18px;
+  color: #9a7060;
+  letter-spacing: 0.03em;
+}
+
+.search-empty-state p strong {
+  color: #5a3626;
+}
+
+/* "Clear Search" button inside the empty state */
+.search-clear-btn {
+  padding: 10px 24px;
+  background: #5a3626;
+  color: #f8f3ec;
+  border: none;
+  border-radius: 8px;
+  font-family: "Cinzel", serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    transform 0.2s ease;
+}
+
+.search-clear-btn:hover {
+  background: #7a4a34;
+  transform: translateY(-2px);
 }
 
 /* ── Cart Toast Notification ── */
